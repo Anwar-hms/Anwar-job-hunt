@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anwar Hossain — Job Hunt Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #12151c;
+    --surface2: #1a1e28;
+    --border: #252a38;
+    --accent: #00e5ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --warn: #f59e0b;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --high: #10b981;
+    --medium: #f59e0b;
+    --stretch: #7c3aed;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* Header */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 32px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(0,229,255,0.3);
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(42px, 7vw, 80px);
+    letter-spacing: 0.02em;
+    line-height: 0.9;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 400;
+    max-width: 580px;
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+
+  /* Stats Row */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s 0.15s ease both;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* Profile Analysis */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s 0.25s ease both;
+  }
+
+  @media (max-width: 640px) { .profile-grid { grid-template-columns: 1fr; } }
+
+  .profile-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+  }
+
+  .profile-card h3 {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .skill-tag {
+    display: inline-block;
+    background: rgba(0,229,255,0.07);
+    border: 1px solid rgba(0,229,255,0.15);
+    color: var(--accent);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin: 3px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .skill-tag.weak {
+    background: rgba(239,68,68,0.07);
+    border-color: rgba(239,68,68,0.2);
+    color: var(--red);
+  }
+
+  .profile-card p { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+  /* Filters */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .filter-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,229,255,0.07);
+  }
+
+  .filter-btn[data-filter="high"].active { border-color: var(--high); color: var(--high); background: rgba(16,185,129,0.07); }
+  .filter-btn[data-filter="medium"].active { border-color: var(--medium); color: var(--medium); background: rgba(245,158,11,0.07); }
+  .filter-btn[data-filter="stretch"].active { border-color: var(--stretch); color: var(--stretch); background: rgba(124,58,237,0.07); }
+
+  /* Category Sections */
+  .category-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 40px 0 20px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .cat-badge {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    padding: 6px 14px;
+    border-radius: 3px;
+    border: 1px solid;
+  }
+
+  .cat-badge.high { color: var(--high); border-color: var(--high); background: rgba(16,185,129,0.08); }
+  .cat-badge.medium { color: var(--medium); border-color: var(--medium); background: rgba(245,158,11,0.08); }
+  .cat-badge.stretch { color: var(--stretch); border-color: var(--stretch); background: rgba(124,58,237,0.08); }
+
+  .cat-desc { font-size: 13px; color: var(--muted); }
+
+  /* Job Cards Grid */
+  .jobs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+
+  .job-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px;
+    position: relative;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .job-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  .job-card.high { border-top: 2px solid var(--high); }
+  .job-card.medium { border-top: 2px solid var(--medium); }
+  .job-card.stretch { border-top: 2px solid var(--stretch); }
+
+  .job-card:hover.high { border-color: var(--high); }
+  .job-card:hover.medium { border-color: var(--medium); }
+  .job-card:hover.stretch { border-color: var(--stretch); }
+
+  .job-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    letter-spacing: 0.1em;
+  }
+
+  .job-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+
+  .job-company {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .job-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .meta-pill {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 3px;
+    font-family: 'DM Mono', monospace;
+    background: var(--surface2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .meta-pill.loc { color: #60a5fa; border-color: rgba(96,165,250,0.2); background: rgba(96,165,250,0.05); }
+  .meta-pill.sal { color: var(--accent3); border-color: rgba(16,185,129,0.2); background: rgba(16,185,129,0.05); }
+  .meta-pill.type { color: var(--warn); border-color: rgba(245,158,11,0.2); background: rgba(245,158,11,0.05); }
+
+  /* Fit Score */
+  .fit-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .fit-label {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .fit-bar-wrap {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .fit-bar {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  .fit-score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    min-width: 42px;
+    text-align: right;
+  }
+
+  .fit-score.high { color: var(--high); }
+  .fit-score.medium { color: var(--medium); }
+  .fit-score.stretch { color: var(--stretch); }
+
+  .fit-bar.high { background: var(--high); }
+  .fit-bar.medium { background: var(--medium); }
+  .fit-bar.stretch { background: var(--stretch); }
+
+  .job-reason {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 16px;
+    border-left: 2px solid var(--border);
+    padding-left: 10px;
+  }
+
+  .apply-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'DM Mono', monospace;
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    transition: all 0.2s;
+    border: 1px solid;
+  }
+
+  .apply-btn.high {
+    color: var(--high);
+    border-color: rgba(16,185,129,0.3);
+    background: rgba(16,185,129,0.07);
+  }
+  .apply-btn.high:hover {
+    background: rgba(16,185,129,0.15);
+    border-color: var(--high);
+  }
+
+  .apply-btn.medium {
+    color: var(--medium);
+    border-color: rgba(245,158,11,0.3);
+    background: rgba(245,158,11,0.07);
+  }
+  .apply-btn.medium:hover {
+    background: rgba(245,158,11,0.15);
+    border-color: var(--medium);
+  }
+
+  .apply-btn.stretch {
+    color: var(--stretch);
+    border-color: rgba(124,58,237,0.3);
+    background: rgba(124,58,237,0.07);
+  }
+  .apply-btn.stretch:hover {
+    background: rgba(124,58,237,0.15);
+    border-color: var(--stretch);
+  }
+
+  /* Tips Section */
+  .tips {
+    margin-top: 60px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .tips h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  .tip-item {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tip-item:last-child { border-bottom: none; }
+
+  .tip-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--border);
+    min-width: 28px;
+  }
+
+  .tip-content h4 { font-size: 14px; color: #fff; margin-bottom: 4px; }
+  .tip-content p { font-size: 12px; color: var(--muted); line-height: 1.7; }
+
+  .hidden { display: none !important; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- Header -->
+  <header>
+    <div class="tag">AI Recruiter Analysis · April 2026</div>
+    <h1>ANWAR <span>HOSSAIN</span></h1>
+    <h1>JOB HUNT</h1>
+    <p class="subtitle">Personalized India job targeting dashboard — 22 curated opportunities matched to your Android, MERN Stack, and Digital Marketing profile. Fit scores calculated based on skill alignment, project evidence, and role requirements.</p>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-num">22</div>
+      <div class="stat-label">Total Jobs</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--high)">9</div>
+      <div class="stat-label">High Probability</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--medium)">8</div>
+      <div class="stat-label">Medium Probability</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="color:var(--stretch)">5</div>
+      <div class="stat-label">Stretch Roles</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">4+</div>
+      <div class="stat-label">Years Experience</div>
+    </div>
+  </div>
+
+  <!-- Profile Analysis -->
+  <div class="section-label">Profile Analysis</div>
+  <div class="profile-grid">
+    <div class="profile-card">
+      <h3>✅ Strong Skills</h3>
+      <span class="skill-tag">Android (Java/Kotlin)</span>
+      <span class="skill-tag">Firebase</span>
+      <span class="skill-tag">MERN Stack</span>
+      <span class="skill-tag">REST APIs</span>
+      <span class="skill-tag">React.js</span>
+      <span class="skill-tag">Node.js</span>
+      <span class="skill-tag">MongoDB</span>
+      <span class="skill-tag">Git/GitHub</span>
+      <span class="skill-tag">Canva</span>
+      <span class="skill-tag">SEO/SEM</span>
+      <span class="skill-tag">Facebook Ads</span>
+      <span class="skill-tag">Google Ads</span>
+      <span class="skill-tag">MS Office</span>
+      <span class="skill-tag">Bilingual (EN/BN)</span>
+    </div>
+    <div class="profile-card">
+      <h3>⚠️ Profile Gaps to Address</h3>
+      <span class="skill-tag weak">No CS/IT Degree</span>
+      <span class="skill-tag weak">Non-India Address</span>
+      <span class="skill-tag weak">No Internship in India</span>
+      <span class="skill-tag weak">No TypeScript</span>
+      <span class="skill-tag weak">Limited Cloud (AWS/GCP)</span>
+    </div>
+    <div class="profile-card">
+      <h3>🚀 Key Differentiators</h3>
+      <p>Play Store published app is rare for a fresher. Full MERN e-commerce with payment gateway shows depth. 75% engagement growth in a real marketing campaign is a compelling metric. 4+ years freelancing shows real client experience — not just academic projects.</p>
+    </div>
+    <div class="profile-card">
+      <h3>📍 Best Target Cities</h3>
+      <p>Focus on <strong style="color:#fff">Bangalore, Hyderabad, Pune, Noida/Delhi NCR</strong> for tech roles — these have the most Android & MERN openings. For digital marketing, <strong style="color:#fff">Mumbai, Kolkata, Chennai</strong> are also strong bets. Remote-first startups eliminate geography entirely.</p>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="section-label">Job Listings</div>
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all" onclick="filterJobs('all', this)">All Jobs (22)</button>
+    <button class="filter-btn" data-filter="high" onclick="filterJobs('high', this)">🟢 High Probability (9)</button>
+    <button class="filter-btn" data-filter="medium" onclick="filterJobs('medium', this)">🟡 Medium (8)</button>
+    <button class="filter-btn" data-filter="stretch" onclick="filterJobs('stretch', this)">🟣 Stretch (5)</button>
+    <button class="filter-btn" data-filter="android" onclick="filterJobs('android', this)">Android</button>
+    <button class="filter-btn" data-filter="web" onclick="filterJobs('web', this)">Web Dev</button>
+    <button class="filter-btn" data-filter="marketing" onclick="filterJobs('marketing', this)">Marketing</button>
+    <button class="filter-btn" data-filter="remote" onclick="filterJobs('remote', this)">Remote</button>
+  </div>
+
+  <!-- HIGH PROBABILITY -->
+  <div class="category-header" data-section="high">
+    <div class="cat-badge high">HIGH PROBABILITY</div>
+    <p class="cat-desc">Strong skill match · Apply first · Fit score 80–95</p>
+  </div>
+
+  <div class="jobs-grid">
+
+    <div class="job-card high" data-tier="high" data-tag="android">
+      <div class="job-num">#01 · Android Developer</div>
+      <div class="job-title">Android Developer (Fresher)</div>
+      <div class="job-company">Cyber Infrastructure Inc. (CIS)</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Bangalore / Hyderabad / Pune</span>
+        <span class="meta-pill sal">₹1.8–2.5 LPA</span>
+        <span class="meta-pill type">Full-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar high" style="width:93%"></div></div>
+        <span class="fit-score high">93/100</span>
+      </div>
+      <div class="job-reason">Your Play Store published Kotlin app + Firebase + REST API skills are textbook matches. CIS explicitly welcomes freshers with personal Android projects. Multiple India cities available.</div>
+      <a class="apply-btn high" href="https://career.cisin.com/job/android-developers-jobs-for-freshers" target="_blank">→ Apply on CIS Careers</a>
+    </div>
+
+    <div class="job-card high" data-tier="high" data-tag="web">
+      <div class="job-num">#02 · MERN Stack Developer</div>
+      <div class="job-title">MERN Stack Developer (Fresher / Entry Level)</div>
+      <div class="job-company">G7 CR Technologies</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Bangalore</span>
+        <span class="meta-pill sal">₹2.4–3 LPA</span>
+        <span class="meta-pill type">Full-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar high" style="width:91%"></div></div>
+        <span class="fit-score high">91/100</span>
+      </div>
+      <div class="job-reason">Your full e-commerce MERN app with authentication, cart, and payment gateway is exactly the portfolio G7 CR asks for. Cloud/IT company — strong growth path.</div>
+      <a class="apply-btn high" href="https://in.indeed.com/q-fresher-mern-stack-developer-jobs.html" target="_blank">→ Apply on Indeed (search G7 CR)</a>
+    </div>
+
+    <div class="job-card high" data-tier="high" data-tag="web">
+      <div class="job-num">#03 · MERN Stack Developer</div>
+      <div class="job-title">MERN Stack Developer (Fresher)</div>
+      <div class="job-company">Cyber Infrastructure Inc. (CIS)</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Indore / Bangalore / Pune / NCR</span>
+        <span class="meta-pill sal">₹2.4–2.8 LPA</span>
+        <span class="meta-pill type">Full-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar high" style="width:90%"></div></div>
+        <span class="fit-score high">90/100</span>
+      </div>
+      <div class="job-reason">CIS runs a structured fresher program — onsite opportunities globally. Your full-stack project + Git + OOP skills match their stated requirements precisely.</div>
+      <a class="apply-btn high" href="https://career.cisin.com/job/mern-stack-developers-jobs-for-freshers" target="_blank">→ Apply on CIS Careers</a>
+    </div>
+
+    <div class="job-card high" data-tier="high" data-tag="android">
+      <div class="job-num">#04 · Android Developer</div>
+      <div class="job-title">Android Developer Fresher</div>
+      <div class="job-company">Multiple Startups — India (Indeed)</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Hyderabad / Delhi / Bangalore</span>
+        <span class="meta-pill sal">₹2–3.5 LPA</span>
+        <span class="meta-pill type">Full-time / Fresher</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar high" style="width:88%"></div></div>
+        <span class="fit-score high">88/100</span>
+      </div>
+      <div class="job-reason">200+ active Android fresher listings on Indeed India currently. Filter by Kotlin + Firebase. Your published Play Store app gives you an edge over most applicants.</div>
+      <a class="apply-btn high" href="https://in.indeed.com/q-android-developer-fresher-jobs.html" target="_blank">→ Browse on Indeed India</a>
+    </div>
+
+    <div class="job-card high" data-tier="high" data-tag="marketing remote">
+      <div class="job-num">#05 · Digital Marketing</div>
+      <div class="job-title">Digital Marketing Executive (Fresher)</div>
+      <div class="job-company">Internshala — Multiple Companies</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Remote / Pan India</span>
+        <span class="meta-pill sal">₹10k–25k/mo</span>
+        <span class="meta-pill type">Full-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar high" style="width:87%"></div></div>
+        <span class="fit-score high">87/100</span>
+      </div>
+      <div class="job-reason">977 active digital marketing fresher listings. Your 75% engagement growth metric, Facebook/Instagram/Google Ads hands-on campaign experience, and Canva skills are strong differentiators.</div>
+      <a class="apply-btn high" href="https://internshala.com/fresher-jobs/digital-marketing-jobs/" target="_blank">→ Browse on Internshala</a>
+    </div>
+
+    <div class="job-card high" data-tier="high" data-tag="android web">
+      <div class="job-num">#06 · Mobile Developer</div>
+      <div class="job-title">Junior Android / Flutter Developer</div>
+      <div class="job-company">Next Big Technology — Jaipur</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Jaipur (Hybrid)</span>
+        <span class="meta-pill sal">₹1.8–3 LPA</span>
+        <span class="meta-pill type">Full-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar high" style="width:86%"></div></div>
+        <span class="fit-score high">86/100</span>
+      </div>
+      <div class="job-reason">Next Big Technology actively hires freshers for Android + cross-platform dev. Your knowledge of REST APIs and Firebase aligns directly. Good starting company for portfolio building.</div>
+      <a class="apply-btn high" href="https://in.indeed.com/Fresher-Android-Developer-jobs" target="_blank">→ Apply via Indeed (search Next Big Technology)</a>
+    </div>
+
+    <div class="job-card high" data-tier="high" data-tag="marketing">
+      <div class="job-num">#07 · SEO Executive</div>
+      <div class="job-title">SEO Executive / Off-Page Analyst (Fresher)</div>
+      <div class="job-company">Naukri.com — Multiple Companies</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Noida / Bangalore / Mumbai</span>
+        <span class="meta-pill sal">₹1.5–2.5 LPA</span>
+        <span class="meta-pill type">Full-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar high" style="width:85%"></div></div>
+        <span class="fit-score high">85/100</span>
+      </div>
+      <div class="job-reason">0–1 year experience required. Your SEO campaign work, social media management, and content creation skills map directly. 500+ openings currently listed on Naukri.</div>
+      <a class="apply-btn high" href="https://www.naukri.com/seo-fresher-jobs" target="_blank">→ Apply on Naukri</a>
+    </div>
+
+    <div class="job-card high" data-tier="high" data-tag="web remote">
+      <div class="job-num">#08 · Full Stack Developer</div>
+      <div class="job-title">Full Stack Developer Fresher</div>
+      <div class="job-company">Internshala — Startups India</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Remote / Bangalore / Noida</span>
+        <span class="meta-pill sal">₹10k–99k/mo</span>
+        <span class="meta-pill type">Full-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar high" style="width:84%"></div></div>
+        <span class="fit-score high">84/100</span>
+      </div>
+      <div class="job-reason">44+ active full-stack fresher listings. Your MERN e-commerce project satisfies the "2-3 functional projects" requirement many companies state. GitHub links are key — host yours.</div>
+      <a class="apply-btn high" href="https://internshala.com/fresher-jobs/full-stack-development-jobs/" target="_blank">→ Browse on Internshala</a>
+    </div>
+
+    <div class="job-card high" data-tier="high" data-tag="android web">
+      <div class="job-num">#09 · Startup Tech Role</div>
+      <div class="job-title">Junior Software Developer (Android/Web)</div>
+      <div class="job-company">Wellfound (AngelList) — Funded Startups</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Bangalore / Remote</span>
+        <span class="meta-pill sal">₹2.5–5 LPA</span>
+        <span class="meta-pill type">Full-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar high" style="width:83%"></div></div>
+        <span class="fit-score high">83/100</span>
+      </div>
+      <div class="job-reason">Wellfound is the go-to platform for startup jobs. Your freelance background (2021–present) is highly valued by startups looking for self-starters. Profile once, apply to hundreds.</div>
+      <a class="apply-btn high" href="https://wellfound.com/role/l/android-developer/india" target="_blank">→ Apply on Wellfound India</a>
+    </div>
+
+  </div>
+
+  <!-- MEDIUM PROBABILITY -->
+  <div class="category-header" data-section="medium">
+    <div class="cat-badge medium">MEDIUM PROBABILITY</div>
+    <p class="cat-desc">Good match · May require upskilling or India-specific degree · Fit 65–79</p>
+  </div>
+
+  <div class="jobs-grid">
+
+    <div class="job-card medium" data-tier="medium" data-tag="android web">
+      <div class="job-num">#10 · React Developer</div>
+      <div class="job-title">React.js Developer Fresher</div>
+      <div class="job-company">Glassdoor Listings — IT Companies</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Pan India</span>
+        <span class="meta-pill sal">₹2–3.5 LPA</span>
+        <span class="meta-pill type">Full-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar medium" style="width:78%"></div></div>
+        <span class="fit-score medium">78/100</span>
+      </div>
+      <div class="job-reason">React is your strongest frontend framework — 48+ fresh openings. Companies may prefer B.Tech candidates, but your MERN project evidence can overcome that gap.</div>
+      <a class="apply-btn medium" href="https://www.glassdoor.co.in/Job/india-mern-stack-developer-fresher-jobs-SRCH_IL.0,5_IN115_KO6,34.htm" target="_blank">→ Browse on Glassdoor</a>
+    </div>
+
+    <div class="job-card medium" data-tier="medium" data-tag="marketing">
+      <div class="job-num">#11 · Social Media Manager</div>
+      <div class="job-title">Social Media Executive / Content Creator</div>
+      <div class="job-company">Startups via Internshala</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Remote / Delhi NCR</span>
+        <span class="meta-pill sal">₹10k–20k/mo</span>
+        <span class="meta-pill type">Full-time / Part-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar medium" style="width:77%"></div></div>
+        <span class="fit-score medium">77/100</span>
+      </div>
+      <div class="job-reason">Your Canva + Instagram/Facebook campaign experience is directly relevant. Quantify your 75% engagement growth in cover letter. Highly competitive but your real metrics stand out.</div>
+      <a class="apply-btn medium" href="https://internshala.com/fresher-jobs/digital-marketing-jobs-in-delhi/" target="_blank">→ Browse Delhi DM Jobs</a>
+    </div>
+
+    <div class="job-card medium" data-tier="medium" data-tag="web">
+      <div class="job-num">#12 · Node.js Backend</div>
+      <div class="job-title">Node.js / Backend Developer (Entry Level)</div>
+      <div class="job-company">IT Agencies — Noida/Bangalore</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Noida / Bangalore</span>
+        <span class="meta-pill sal">₹2–3 LPA</span>
+        <span class="meta-pill type">Full-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar medium" style="width:75%"></div></div>
+        <span class="fit-score medium">75/100</span>
+      </div>
+      <div class="job-reason">Your REST API + Express + MongoDB stack is solid. Backend-only roles require deeper Node expertise — study JWT auth and microservices patterns before applying.</div>
+      <a class="apply-btn medium" href="https://www.naukri.com/mern-stack-jobs" target="_blank">→ Search on Naukri</a>
+    </div>
+
+    <div class="job-card medium" data-tier="medium" data-tag="marketing">
+      <div class="job-num">#13 · Performance Marketing</div>
+      <div class="job-title">Performance Marketing Analyst (Fresher)</div>
+      <div class="job-company">D2C E-commerce Brands — Pan India</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Mumbai / Bangalore / Remote</span>
+        <span class="meta-pill sal">₹2–3.5 LPA</span>
+        <span class="meta-pill type">Full-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar medium" style="width:74%"></div></div>
+        <span class="fit-score medium">74/100</span>
+      </div>
+      <div class="job-reason">Google Ads + Facebook Ads + 75% engagement metric positions you well. Brush up on Google Analytics 4 and Meta Business Manager before interviews.</div>
+      <a class="apply-btn medium" href="https://internshala.com/jobs/search-engine-optimization-seo-jobs/" target="_blank">→ Browse via Internshala</a>
+    </div>
+
+    <div class="job-card medium" data-tier="medium" data-tag="android remote">
+      <div class="job-num">#14 · Firebase Developer</div>
+      <div class="job-title">Firebase / Backend Mobile Developer</div>
+      <div class="job-company">Startups via LinkedIn India</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Remote / Hyderabad</span>
+        <span class="meta-pill sal">₹2.5–4 LPA</span>
+        <span class="meta-pill type">Full-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar medium" style="width:73%"></div></div>
+        <span class="fit-score medium">73/100</span>
+      </div>
+      <div class="job-reason">Firebase + Kotlin + REST APIs — your play store app proves real Firebase integration. LinkedIn has 15,000+ Android developer listings, use keywords: "Firebase Kotlin fresher remote".</div>
+      <a class="apply-btn medium" href="https://in.linkedin.com/jobs/android-developer-jobs" target="_blank">→ Browse LinkedIn India</a>
+    </div>
+
+    <div class="job-card medium" data-tier="medium" data-tag="web">
+      <div class="job-num">#15 · Web Developer</div>
+      <div class="job-title">Jr. Web Developer / Frontend Developer</div>
+      <div class="job-company">IT Services Companies — Pune/Chennai</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Pune / Chennai</span>
+        <span class="meta-pill sal">₹1.8–2.8 LPA</span>
+        <span class="meta-pill type">Full-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar medium" style="width:72%"></div></div>
+        <span class="fit-score medium">72/100</span>
+      </div>
+      <div class="job-reason">HTML/CSS/JS/React proficiency is solid. Service companies like Wipro, HCL, Infosys entry programs are competitive but accessible with your project depth. Apply to their campus programs.</div>
+      <a class="apply-btn medium" href="https://in.indeed.com/q-fresher-mern-stack-developer-jobs.html" target="_blank">→ Browse via Indeed India</a>
+    </div>
+
+    <div class="job-card medium" data-tier="medium" data-tag="marketing remote">
+      <div class="job-num">#16 · Content Writer / Marketer</div>
+      <div class="job-title">Content Writer + SEO (Fresher)</div>
+      <div class="job-company">SaaS/EdTech Startups India</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Remote</span>
+        <span class="meta-pill sal">₹1.5–2.5 LPA</span>
+        <span class="meta-pill type">Full-time / Freelance</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar medium" style="width:70%"></div></div>
+        <span class="fit-score medium">70/100</span>
+      </div>
+      <div class="job-reason">Your English proficiency + digital marketing background + 55WPM typing speed make you viable. Good bridge role while building India connections. Highlight bilingual (EN/BN) fluency.</div>
+      <a class="apply-btn medium" href="https://internshala.com/fresher-jobs/search-engine-optimization-seo-jobs/" target="_blank">→ Browse SEO/Content on Internshala</a>
+    </div>
+
+    <div class="job-card medium" data-tier="medium" data-tag="android web">
+      <div class="job-num">#17 · IT Trainee / GET</div>
+      <div class="job-title">Graduate Engineer Trainee (IT)</div>
+      <div class="job-company">Mid-size IT Companies — Pan India</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Pan India</span>
+        <span class="meta-pill sal">₹2–3 LPA</span>
+        <span class="meta-pill type">Trainee / Contract to Hire</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar medium" style="width:68%"></div></div>
+        <span class="fit-score medium">68/100</span>
+      </div>
+      <div class="job-reason">Many GET programs consider non-CS backgrounds if you clear aptitude/coding tests. Your freelance portfolio is a strong compensator. Target companies like Mphasis, Hexaware, LTIMindtree.</div>
+      <a class="apply-btn medium" href="https://www.naukri.com/android-developer-fresher-jobs" target="_blank">→ Search Naukri GET roles</a>
+    </div>
+
+  </div>
+
+  <!-- STRETCH ROLES -->
+  <div class="category-header" data-section="stretch">
+    <div class="cat-badge stretch">STRETCH ROLES</div>
+    <p class="cat-desc">Aspirational · Upskilling needed · Apply after portfolio strengthening · Fit 50–64</p>
+  </div>
+
+  <div class="jobs-grid">
+
+    <div class="job-card stretch" data-tier="stretch" data-tag="android web">
+      <div class="job-num">#18 · MNC Fresher Program</div>
+      <div class="job-title">Software Engineer Fresher — Infosys / TCS / Wipro</div>
+      <div class="job-company">Infosys BPM / TCS / Wipro (India MNCs)</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Mysore / Bangalore / Chennai</span>
+        <span class="meta-pill sal">₹3.5–4.5 LPA</span>
+        <span class="meta-pill type">Full-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar stretch" style="width:62%"></div></div>
+        <span class="fit-score stretch">62/100</span>
+      </div>
+      <div class="job-reason">MNCs strongly prefer B.Tech/MCA from Indian universities. Your skills are competitive but the degree gap is real. Infosys BPM had a walk-in drive in Mysore (Jan 2026). Apply to service desk / tech support tracks as entry point.</div>
+      <a class="apply-btn stretch" href="https://internshala.com/jobs/mern-stack-developer-jobs/" target="_blank">→ Browse via Internshala (MNC listings)</a>
+    </div>
+
+    <div class="job-card stretch" data-tier="stretch" data-tag="web remote">
+      <div class="job-num">#19 · Product Company</div>
+      <div class="job-title">Junior MERN Developer — TrainingMug / EdTech Product</div>
+      <div class="job-company">TrainingMug & Similar AI EdTech Startups</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Remote / Bangalore</span>
+        <span class="meta-pill sal">₹3–5 LPA</span>
+        <span class="meta-pill type">Full-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar stretch" style="width:60%"></div></div>
+        <span class="fit-score stretch">60/100</span>
+      </div>
+      <div class="job-reason">Product companies want real-world MERN + TypeScript. You have the base — add TypeScript + Next.js to your stack before applying. Strong upside if you land one.</div>
+      <a class="apply-btn stretch" href="https://internshala.com/fresher-jobs/full-stack-development-jobs/" target="_blank">→ Browse Internshala (Product Startups)</a>
+    </div>
+
+    <div class="job-card stretch" data-tier="stretch" data-tag="marketing">
+      <div class="job-num">#20 · Growth Marketer</div>
+      <div class="job-title">Growth Marketing Analyst — B2B SaaS Startup</div>
+      <div class="job-company">B2B SaaS Companies (Internshala listings)</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Remote / Bangalore</span>
+        <span class="meta-pill sal">₹2.5–4 LPA</span>
+        <span class="meta-pill type">Full-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar stretch" style="width:58%"></div></div>
+        <span class="fit-score stretch">58/100</span>
+      </div>
+      <div class="job-reason">B2B SaaS is a step up from consumer campaigns. You'll need to learn HubSpot CRM, Google Analytics 4, and LinkedIn Ads more deeply. Your engagement metric story is still valuable.</div>
+      <a class="apply-btn stretch" href="https://internshala.com/fresher-jobs/digital-marketing-jobs/" target="_blank">→ Browse B2B DM on Internshala</a>
+    </div>
+
+    <div class="job-card stretch" data-tier="stretch" data-tag="android web">
+      <div class="job-num">#21 · Flutter Developer</div>
+      <div class="job-title">Flutter Developer (Cross-Platform)</div>
+      <div class="job-company">Startups — Bangalore / Hyderabad</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Bangalore / Hyderabad</span>
+        <span class="meta-pill sal">₹2–4 LPA</span>
+        <span class="meta-pill type">Full-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar stretch" style="width:55%"></div></div>
+        <span class="fit-score stretch">55/100</span>
+      </div>
+      <div class="job-reason">Flutter/Dart is adjacent to your Android knowledge but requires learning. 2–3 weeks of Flutter study with one cross-platform project could unlock this entire category of roles.</div>
+      <a class="apply-btn stretch" href="https://www.glassdoor.co.in/Job/india-android-developer-jobs-SRCH_IL.0,5_IN115_KO6,23.htm" target="_blank">→ Browse Glassdoor Flutter Jobs</a>
+    </div>
+
+    <div class="job-card stretch" data-tier="stretch" data-tag="web">
+      <div class="job-num">#22 · Consulting Firm Tech</div>
+      <div class="job-title">Associate / Analyst (Tech) — Consulting Firms</div>
+      <div class="job-company">Deloitte / Accenture / Cognizant India</div>
+      <div class="job-meta">
+        <span class="meta-pill loc">Pan India</span>
+        <span class="meta-pill sal">₹3.5–6 LPA</span>
+        <span class="meta-pill type">Full-time</span>
+      </div>
+      <div class="fit-row">
+        <span class="fit-label">FIT SCORE</span>
+        <div class="fit-bar-wrap"><div class="fit-bar stretch" style="width:52%"></div></div>
+        <span class="fit-score stretch">52/100</span>
+      </div>
+      <div class="job-reason">Big consulting firms highly prefer engineering degrees. However, lateral tech tracks (mobile dev, digital marketing analytics) occasionally hire based on skills. Long shot but high reward. Apply through their portals directly.</div>
+      <a class="apply-btn stretch" href="https://wellfound.com/role/l/mern-stack-developer/india" target="_blank">→ Search via Wellfound</a>
+    </div>
+
+  </div>
+
+  <!-- Tips -->
+  <div class="tips">
+    <h2>PRO TIPS FOR ANWAR</h2>
+    <div class="tip-item">
+      <div class="tip-num">01</div>
+      <div class="tip-content">
+        <h4>Lead with your Play Store app — always</h4>
+        <p>A published Android app on the Play Store is rare for a fresher applicant in India. Put the Google Play link in your resume header, LinkedIn headline, and cover letter opening. It's your biggest differentiator.</p>
+      </div>
+    </div>
+    <div class="tip-item">
+      <div class="tip-num">02</div>
+      <div class="tip-content">
+        <h4>Quantify everything in your resume</h4>
+        <p>Change "managed social media campaigns" to "grew customer engagement by 75% via Facebook, Instagram & Google Ads (2022–2023)." Numbers get past ATS filters and catch recruiter attention immediately.</p>
+      </div>
+    </div>
+    <div class="tip-item">
+      <div class="tip-num">03</div>
+      <div class="tip-content">
+        <h4>Host all projects on GitHub + create a portfolio site</h4>
+        <p>Your personal site already exists — add direct links to your MERN e-commerce repo and Android app source. Many job listings explicitly ask for GitHub links. A missing link = a rejected application.</p>
+      </div>
+    </div>
+    <div class="tip-item">
+      <div class="tip-num">04</div>
+      <div class="tip-content">
+        <h4>Apply to remote-first companies first</h4>
+        <p>Being based in Bangladesh is not a barrier for remote roles with Indian companies or global startups. Target remote listings on Internshala, Wellfound, and LinkedIn — these bypass the relocation question entirely.</p>
+      </div>
+    </div>
+    <div class="tip-item">
+      <div class="tip-num">05</div>
+      <div class="tip-content">
+        <h4>Get certified to bridge the degree gap</h4>
+        <p>Add Google's Android Developer Certification, Meta Digital Marketing Certificate, or MongoDB Developer Certification. Free/low-cost, widely recognized in India, and they signal commitment beyond your Islamic studies degree.</p>
+      </div>
+    </div>
+    <div class="tip-item">
+      <div class="tip-num">06</div>
+      <div class="tip-content">
+        <h4>Use Naukri + LinkedIn as primary channels</h4>
+        <p>Naukri is India's #1 job portal and ATS. Create a complete profile, upload your resume, and enable "Actively Looking." LinkedIn's "Easy Apply" is fastest for initial applications — aim for 5–8 targeted applications per day.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function filterJobs(filter, btn) {
+    // Update button states
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const cards = document.querySelectorAll('.job-card');
+    const headers = document.querySelectorAll('.category-header');
+
+    cards.forEach(card => {
+      if (filter === 'all') {
+        card.classList.remove('hidden');
+      } else if (['high','medium','stretch'].includes(filter)) {
+        card.classList.toggle('hidden', card.dataset.tier !== filter);
+      } else {
+        // tag filter
+        const tags = (card.dataset.tag || '').split(' ');
+        card.classList.toggle('hidden', !tags.includes(filter));
+      }
+    });
+
+    // Show/hide section headers
+    headers.forEach(h => {
+      const sec = h.dataset.section;
+      if (!sec) return;
+      if (filter === 'all' || filter === sec) {
+        h.classList.remove('hidden');
+      } else if (['high','medium','stretch'].includes(filter)) {
+        h.classList.toggle('hidden', filter !== sec);
+      } else {
+        h.classList.remove('hidden');
+      }
+    });
+  }
+
+  // Animate fit bars on load
+  window.addEventListener('load', () => {
+    document.querySelectorAll('.fit-bar').forEach(bar => {
+      const w = bar.style.width;
+      bar.style.width = '0';
+      setTimeout(() => { bar.style.width = w; }, 300);
+    });
+  });
+</script>
+</body>
+</html>
